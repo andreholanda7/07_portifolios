@@ -211,12 +211,14 @@ python backend\manage.py runserver 127.0.0.1:8000
 | Iniciar stack local (precisa runtime compatível) | `npx --no-install supabase start` |
 | Ver estado da stack local | `npx --no-install supabase status` |
 | Encerrar stack local | `npx --no-install supabase stop` |
+| Criar arquivo de migration | `npx --no-install supabase migration new {INCLUIR_NOME_MIGRATION}` |
 | Aplicar migrations pendentes localmente | `npx --no-install supabase migration up` |
 | Listar histórico local/remoto de migrations | `npx --no-install supabase migration list --local` |
 | Autenticar na conta Supabase | `npx --no-install supabase login` |
 | Vincular projeto remoto | `npx --no-install supabase link --project-ref PROJECT_REF` |
 | Pré-visualizar migrations para remoto | `npx --no-install supabase db push --dry-run` |
 | Aplicar migrations ao projeto vinculado (**cuidado**) | `npx --no-install supabase db push` |
+
 
 **Caminho típico do marketplace:**
 
