@@ -1,4 +1,0 @@
-# Credenciais locais do projeto
-.env
-.env.*
-!.env.example
