@@ -1,0 +1,17 @@
+{
+  "649a74984f8335f36bd6532528cb63533b29e30b27dddcf655f8486cf198c1c0": {
+    "ingestion_id": "f8a1093f90324c44b8f7a6f2a70017cc",
+    "pipeline_version": "v0104",
+    "source_file": "vendas_itens_20240101_20261031.csv",
+    "source_size_bytes": 7427198,
+    "sha256": "649a74984f8335f36bd6532528cb63533b29e30b27dddcf655f8486cf198c1c0",
+    "status": "ARCHIVED",
+    "rows_expected": 49000,
+    "run_id": "6969ddafa46d41fb82344b601e923770",
+    "updated_at_utc": "2026-12-03T00:05:04Z",
+    "rows": 49000,
+    "delta_version": 0,
+    "source_columns": 16,
+    "archived_at_utc": "2026-12-03T00:05:04Z"
+  }
+}

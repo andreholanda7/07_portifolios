@@ -1,0 +1,86 @@
+{
+  "pipeline": "BRONZE INGESTION",
+  "version": "v0104",
+  "run_id": "3593eb1a59bf4ac79baa7084cd3a8553",
+  "dataset": "vendas",
+  "started_at_utc": "2026-12-03T00:13:01Z",
+  "finished_at_utc": "2026-12-03T00:13:01Z",
+  "duration_sec": 0.039,
+  "duration_hhmmss": "00:00:00",
+  "status": "SUCCESS",
+  "source_pattern": ".*vendas_itens_.* (stem) + .csv",
+  "governance_columns": [
+    "_ingested_at_utc",
+    "_source_file",
+    "_source_sha256",
+    "_source_sheet",
+    "_source_row_number",
+    "_run_id",
+    "_ingestion_id",
+    "_pipeline_version"
+  ],
+  "delta_table": "D:\\07_portifolio\\01_electro_retail_data_management\\04_lakehouse\\01_bronze\\vendas\\delta_table",
+  "events": [
+    {
+      "step": "CONFIG",
+      "started_at_utc": "2026-12-03T00:13:01Z",
+      "finished_at_utc": "2026-12-03T00:13:01Z",
+      "duration_sec": 0.0,
+      "duration_hhmmss": "00:00:00",
+      "status": "SUCCESS",
+      "description": "Verify settings and directories",
+      "source": null,
+      "metrics_bytes": {}
+    },
+    {
+      "step": "DISCOVER",
+      "started_at_utc": "2026-12-03T00:13:01Z",
+      "finished_at_utc": "2026-12-03T00:13:01Z",
+      "duration_sec": 0.0,
+      "duration_hhmmss": "00:00:00",
+      "status": "SUCCESS",
+      "description": "Find matching files in input directory",
+      "source": null,
+      "metrics_bytes": {
+        "discovered_files": 0,
+        "discovered_bytes": 0
+      }
+    },
+    {
+      "step": "MANIFEST",
+      "started_at_utc": "2026-12-03T00:13:01Z",
+      "finished_at_utc": "2026-12-03T00:13:01Z",
+      "duration_sec": 0.001,
+      "duration_hhmmss": "00:00:00",
+      "status": "SUCCESS",
+      "description": "Load SHA-256 ingestion manifest",
+      "source": null,
+      "metrics_bytes": {}
+    },
+    {
+      "step": "NO_FILES",
+      "started_at_utc": "2026-12-03T00:13:01Z",
+      "finished_at_utc": "2026-12-03T00:13:01Z",
+      "duration_sec": 0.0,
+      "duration_hhmmss": "00:00:00",
+      "status": "SUCCESS",
+      "description": "No matching files found in Landing",
+      "source": null,
+      "metrics_bytes": {}
+    }
+  ],
+  "stats": {
+    "found": 0,
+    "ingested": 0,
+    "skipped": 0,
+    "failed": 0,
+    "invalid": 0,
+    "rows_written": 0,
+    "bytes_discovered": 0,
+    "bytes_read": 0,
+    "bytes_validated": 0,
+    "bytes_invalid": 0,
+    "bytes_archived": 0,
+    "bytes_delta_written_estimated": 0
+  }
+}

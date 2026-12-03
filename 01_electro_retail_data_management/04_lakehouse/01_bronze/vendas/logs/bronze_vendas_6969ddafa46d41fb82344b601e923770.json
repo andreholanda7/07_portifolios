@@ -1,0 +1,149 @@
+{
+  "pipeline": "BRONZE INGESTION",
+  "version": "v0104",
+  "run_id": "6969ddafa46d41fb82344b601e923770",
+  "dataset": "vendas",
+  "started_at_utc": "2026-12-03T00:05:02Z",
+  "finished_at_utc": "2026-12-03T00:05:04Z",
+  "duration_sec": 2.039,
+  "duration_hhmmss": "00:00:02",
+  "status": "SUCCESS",
+  "source_pattern": ".*vendas_itens_.* (stem) + .csv",
+  "governance_columns": [
+    "_ingested_at_utc",
+    "_source_file",
+    "_source_sha256",
+    "_source_sheet",
+    "_source_row_number",
+    "_run_id",
+    "_ingestion_id",
+    "_pipeline_version"
+  ],
+  "delta_table": "D:\\07_portifolio\\01_electro_retail_data_management\\04_lakehouse\\01_bronze\\vendas\\delta_table",
+  "events": [
+    {
+      "step": "CONFIG",
+      "started_at_utc": "2026-12-03T00:05:02Z",
+      "finished_at_utc": "2026-12-03T00:05:02Z",
+      "duration_sec": 0.001,
+      "duration_hhmmss": "00:00:00",
+      "status": "SUCCESS",
+      "description": "Verify settings and directories",
+      "source": null,
+      "metrics_bytes": {}
+    },
+    {
+      "step": "DISCOVER",
+      "started_at_utc": "2026-12-03T00:05:02Z",
+      "finished_at_utc": "2026-12-03T00:05:02Z",
+      "duration_sec": 0.001,
+      "duration_hhmmss": "00:00:00",
+      "status": "SUCCESS",
+      "description": "Find matching files in input directory",
+      "source": null,
+      "metrics_bytes": {
+        "discovered_files": 1,
+        "discovered_bytes": 7427198
+      }
+    },
+    {
+      "step": "MANIFEST",
+      "started_at_utc": "2026-12-03T00:05:02Z",
+      "finished_at_utc": "2026-12-03T00:05:02Z",
+      "duration_sec": 0.0,
+      "duration_hhmmss": "00:00:00",
+      "status": "SUCCESS",
+      "description": "Load SHA-256 ingestion manifest",
+      "source": null,
+      "metrics_bytes": {}
+    },
+    {
+      "step": "HASH",
+      "started_at_utc": "2026-12-03T00:05:02Z",
+      "finished_at_utc": "2026-12-03T00:05:03Z",
+      "duration_sec": 0.176,
+      "duration_hhmmss": "00:00:00",
+      "status": "SUCCESS",
+      "description": "Calculate SHA-256: vendas_itens_20240101_20261031.csv",
+      "source": "vendas_itens_20240101_20261031.csv",
+      "metrics_bytes": {
+        "read_bytes": 7427198
+      }
+    },
+    {
+      "step": "VALIDATE",
+      "started_at_utc": "2026-12-03T00:05:03Z",
+      "finished_at_utc": "2026-12-03T00:05:03Z",
+      "duration_sec": 0.683,
+      "duration_hhmmss": "00:00:00",
+      "status": "SUCCESS",
+      "description": "Validate CSV/Excel layout: vendas_itens_20240101_20261031.csv",
+      "source": "vendas_itens_20240101_20261031.csv",
+      "metrics_bytes": {
+        "validated_bytes": 7427198,
+        "validated_rows": 49000
+      }
+    },
+    {
+      "step": "DELTA_WRITE",
+      "started_at_utc": "2026-12-03T00:05:03Z",
+      "finished_at_utc": "2026-12-03T00:05:04Z",
+      "duration_sec": 1.105,
+      "duration_hhmmss": "00:00:01",
+      "status": "SUCCESS",
+      "description": "Append 49000 records to Delta: vendas_itens_20240101_20261031.csv",
+      "source": "vendas_itens_20240101_20261031.csv",
+      "metrics_bytes": {
+        "delta_directory_growth_bytes": 1488130,
+        "delta_directory_bytes_after": 1488130,
+        "rows_written": 49000
+      }
+    },
+    {
+      "step": "ARCHIVE",
+      "started_at_utc": "2026-12-03T00:05:04Z",
+      "finished_at_utc": "2026-12-03T00:05:04Z",
+      "duration_sec": 0.003,
+      "duration_hhmmss": "00:00:00",
+      "status": "SUCCESS",
+      "description": "Archive validated source: vendas_itens_20240101_20261031.csv",
+      "source": "vendas_itens_20240101_20261031.csv",
+      "metrics_bytes": {
+        "archived_bytes": 7427198
+      }
+    },
+    {
+      "step": "FILE_DONE",
+      "started_at_utc": "2026-12-03T00:05:04Z",
+      "finished_at_utc": "2026-12-03T00:05:04Z",
+      "duration_sec": 0.0,
+      "duration_hhmmss": "00:00:00",
+      "status": "SUCCESS",
+      "description": "vendas_itens_20240101_20261031.csv: 49000 records, Delta v0, ingestion=f8a1093f90324c44b8f7a6f2a70017cc",
+      "source": "vendas_itens_20240101_20261031.csv",
+      "metrics_bytes": {},
+      "details": {
+        "rows": 49000,
+        "delta_version": 0,
+        "source_columns": 16,
+        "ingestion_id": "f8a1093f90324c44b8f7a6f2a70017cc",
+        "pipeline_version": "v0104",
+        "source_size_bytes": 7427198
+      }
+    }
+  ],
+  "stats": {
+    "found": 1,
+    "ingested": 1,
+    "skipped": 0,
+    "failed": 0,
+    "invalid": 0,
+    "rows_written": 49000,
+    "bytes_discovered": 7427198,
+    "bytes_read": 7427198,
+    "bytes_validated": 7427198,
+    "bytes_invalid": 0,
+    "bytes_archived": 7427198,
+    "bytes_delta_written_estimated": 1488130
+  }
+}
