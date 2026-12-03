@@ -1,4 +1,4 @@
-# 07_portifolios — Portfólio de Dados
+Portfólio de Dados
 
 Este repositório reúne cases de arquitetura, engenharia e análise de dados. Cada projeto parte de um problema de negócio e apresenta as decisões técnicas, a implementação e as evidências de validação. O objetivo é demonstrar como uma solução de dados pode ser construída, operada e auditada, da origem ao consumo analítico.
 
@@ -6,7 +6,7 @@ Este repositório reúne cases de arquitetura, engenharia e análise de dados. C
 
 | Projeto | Problema de negócio | Principais competências | Situação |
 |---|---|---|---|
-| [Electro Retail Data Management](./01_electro_retail_data_management/README.md) | Consolidar vendas de loja física e e-commerce no nível do item, com rastreabilidade até a origem. | Arquitetura medalhão, Python, Delta Lake, SQL, modelagem dimensional e qualidade de dados. | Em desenvolvimento. Fluxo Bronze → Silver exercitado e carga Gold validada para um recorte mensal em modo de teste. |
+| [Electro Retail Data Management](./01_electro_retail_data_management/README.md) | Consolidar vendas de loja física e e-commerce no nível do item, com rastreabilidade até a origem. | Arquitetura medalhão, Python, Delta Lake, SQL, modelagem dimensional e qualidade de dados. | Em desenvolvimento. Primeira carga publicada em `gold.fato_vendas` no Supabase. |
 
 ## Electro Retail Data Management
 
@@ -19,7 +19,7 @@ O case simula uma varejista de eletroeletrônicos. A operação registra as vend
 | Silver | Padronização de tipos e campos, validação, deduplicação pela chave do item e particionamento por mês de referência. |
 | Gold | Dimensões de produto, canal, cliente e funcionário e fato no nível do item de venda. A carga valida as referências e publica as alterações em uma transação. |
 
-**Evidência de validação.** O teste de outubro de 2025 leu **1.372 itens da Silver** e encontrou **zero referências dimensionais ausentes** após a carga dos cadastros de demonstração. A execução ocorreu em modo de validação, sem gravar na fato.
+**Marco entregue.** A primeira carga foi publicada em `gold.fato_vendas`. Na validação prévia de outubro de 2025, o pipeline leu **1.372 itens da Silver** e encontrou **zero referências dimensionais ausentes**.
 
 ## Competências e ganhos corporativos
 
@@ -36,11 +36,11 @@ O case simula uma varejista de eletroeletrônicos. A operação registra as vend
 
 1. Abra o [README do Electro Retail](./01_electro_retail_data_management/README.md) para consultar a arquitetura, as decisões técnicas e as instruções de execução.
 2. Na pasta do case, consulte `00_codes/` para revisar o pipeline e `02_database/supabase/migrations/` para inspecionar o modelo relacional versionado.
-3. Acompanhe os logs de uma execução e compare as contagens esperadas em cada etapa, do arquivo recebido até a validação da Gold.
+3. Acompanhe os logs de uma execução e compare as contagens esperadas em cada etapa, do arquivo recebido até a publicação na Gold.
 
 ## Evolução do case
 
-O próximo marco é publicar e reconciliar um recorte da Gold com a Silver, comparando itens, vendas distintas e valores com o mesmo período e critério de status. O consumo no **Power BI**, as análises de **estoque** e a **previsão de demanda** estão planejados.
+O próximo marco é reconciliar os dados publicados na Gold com a Silver, comparando itens, vendas distintas e valores com o mesmo período e critério de status. O consumo no **Power BI**, as análises de **estoque** e a **previsão de demanda** estão planejados.
 
 ## Autor
 

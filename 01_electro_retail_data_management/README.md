@@ -1,28 +1,29 @@
 ﻿# Electro Retail Data Management
 
-**Status: em desenvolvimento.** Este projeto de portfólio apresenta uma arquitetura analítica para uma varejista fictícia de eletroeletrônicos com loja física e comércio eletrônico. O objetivo é consolidar as vendas por item e canal, rastrear divergências até a origem e criar a base para análise de estoque e previsão de demanda.
+**Status: primeira carga publicada na Gold.** Este projeto de portfólio apresenta uma arquitetura analítica para uma varejista fictícia de eletroeletrônicos com loja física e comércio eletrônico. O objetivo é consolidar as vendas por item e canal, rastrear divergências até a origem e criar a base para análise de estoque e previsão de demanda.
 
 O case faz parte do repositório de portfólio `07_portifolios`. Seu escopo está na pasta `01_electro_retail_data_management`.
 
 | Entrega | Situação atual |
 |---|---|
 | Repositório e estrutura do case | Organizados no portfólio |
-| Supabase e modelo Gold | Projeto vinculado e tabelas dimensionais e fato criadas conforme o andamento registrado |
+| Supabase e modelo Gold | Dimensões carregadas com cadastros de demonstração e primeira carga publicada em `gold.fato_vendas` |
 | Ingestão e auditoria Bronze | Validadas em laboratório |
-| Export por item, Silver e carga incremental Gold | Em desenvolvimento |
+| Base por item e transformação Silver | Base sintética processada e recorte mensal validado antes da carga Gold |
+| Reconciliação pós-publicação e agendamento diário | Próximos passos |
 | Power BI, estoque e previsão | Planejados |
 
 ## 1. Estrutura do projeto
 
 | Caminho relativo ao case | Finalidade |
 |---|---|
-| `00_codes/` | Scripts Python de ingestão, auditoria e, conforme a implementação avança, transformação e carga. |
+| `00_codes/` | Scripts de ingestão, auditoria, transformação Silver e publicação Gold. |
 | `02_database/supabase/migrations/` | Alterações versionadas do schema PostgreSQL. |
 | `03_input_files/` | Recebimento de arquivos e lotes brutos da origem. É o nome atual da pasta anteriormente chamada `01_landing`. |
 | `04_lakehouse/` | Área destinada às camadas Bronze e Silver. |
 | `05_warehouse/` | Área reservada aos artefatos de publicação analítica. As tabelas Gold ficam no PostgreSQL do Supabase. |
 
-Os scripts Bronze de referência foram testados com a estrutura anterior. A adaptação dos caminhos e do contrato de entrada para esta estrutura faz parte do próximo incremento.
+O pipeline usa `03_input_files/` como entrada, `04_lakehouse/` para as tabelas Delta e o PostgreSQL no Supabase como destino da Gold.
 
 ## 2. Arquitetura e frequência de atualização
 
@@ -63,7 +64,7 @@ A prévia permite revisar o projeto de destino e as migrations pendentes. O Dock
 
 ### Etapa 2 — Recebimento e Bronze
 
-A rotina definida salva o lote bruto e seu manifesto em `03_input_files/` antes de avançar o marcador de extração. A captura incremental considera pedidos criados ou alterados. Uma janela de sobreposição ajuda a recuperar registros atrasados e exige deduplicação na Silver.
+A ingestão começa com os lotes recebidos em `03_input_files/`. Para uma futura integração com o sistema de vendas, o desenho prevê captura de pedidos criados ou alterados e uma janela de sobreposição para receber atualizações atrasadas.
 
 A ingestão Bronze `v0103` foi validada em laboratório. Ela lê o arquivo, confere o layout, calcula SHA-256 e escreve em Delta com identificadores de execução, ingestão, arquivo e linha de origem. O hash ajuda a reconhecer arquivos idênticos. A chave de negócio na Silver trata o mesmo item recebido em arquivos diferentes.
 
@@ -75,9 +76,9 @@ A validação anterior da Bronze `v0102` encontrou **14.000 registros**, um hash
 
 ### Etapa 3 — Contrato da origem e Silver
 
-**Próxima etapa.** O layout usado no laboratório tem `cod_cli`, `cod_venda`, `data_venda` e `valor_venda`. Para alimentar a fato, precisamos de um export ou API que traga o detalhe dos itens, incluindo ID estável, SKU, quantidade, preço unitário, desconto quando houver, status e marca de atualização. O contrato também deve identificar a loja ou conta quando a numeração de vendas for local e esclarecer como alterações, cancelamentos e devoluções chegam na origem.
+O case usa o arquivo sintético `vendas_itens_20240101_20261031.csv`. O contrato por item inclui identificadores da origem, código de venda, ID do item, SKU, canal, data comercial, quantidade, preço, desconto, status e marca de atualização. O escopo de origem distingue vendas cujos códigos só são únicos por loja ou conta.
 
-A Silver deverá padronizar tipos, códigos, status e datas, resolver as chaves das dimensões e registrar rejeições com referência ao lote. O horário da venda será representado como `timestamptz`, com integração em UTC, e a data comercial será calculada a partir das regras de horário e fechamento da operação.
+A transformação Silver padroniza tipos, códigos, status e datas, valida os itens e deduplica pela chave de negócio. O resultado é gravado em Delta Lake, particionado por `mes_referencia`. O horário da venda é tratado em UTC e a data comercial sustenta o recorte analítico. A resolução das chaves substitutas do PostgreSQL ocorre na carga Gold.
 
 Shopify e Bling foram avaliados como fontes operacionais de pedidos, catálogo e estoque. Para uma demonstração gratuita, também foram avaliadas DummyJSON para catálogo sintético e PTAX para referência cambial. Os coletores e a escolha final das fontes auxiliares seguem pendentes.
 
@@ -101,15 +102,13 @@ O índice por data comercial e canal atende o recorte inicial do BI. O calendár
 
 ### Etapa 5 — Carga incremental, controle e validação
 
-A carga será feita depois da preparação das dimensões. Os itens entrarão em uma tabela temporária e serão publicados por **upsert em lote** no PostgreSQL. A chave única impede duplicação e a última atualização na origem orienta a aceitação de versões mais recentes. O marcador de publicação só avança após o commit. Em caso de falha, o lote salvo poderá ser reprocessado.
+A publicação foi executada após a carga das dimensões. O seed de demonstração usa os códigos da base sintética para popular produtos, clientes e funcionários. Os canais são cadastrados pela migration da dimensão. Na validação prévia de outubro de 2025, a rotina leu **1.372 itens** e encontrou **zero referências dimensionais ausentes**. A primeira carga em `gold.fato_vendas` foi concluída. A contagem de 1.372 refere-se ao teste de validação da partição.
 
-Critérios de aceite da primeira carga ponta a ponta:
+O carregador lê um snapshot da Silver, copia os itens para uma tabela temporária e verifica as dimensões. Em modo incremental, o *upsert* insere itens novos e atualiza itens existentes quando a versão de origem é mais recente. O modo `reconstruir` lê a base Silver inteira e também reaplica correções com o mesmo timestamp de origem, quando o conteúdo mudou. Os itens ausentes do snapshot permanecem na fato.
 
-1. Um pedido de dois itens gera duas linhas com o mesmo código de venda e chaves de item distintas.
-2. Reexecutar o mesmo lote mantém a contagem e os valores.
-3. Uma alteração mais recente atualiza o item existente, e uma versão anterior recebida depois preserva o estado mais novo.
-4. Registros inválidos ficam rastreáveis pelo lote, e os totais são reconciliados por data comercial, canal e status.
-5. O relatório mostra o horário da última carga concluída.
+A configuração de conexão usa `GOLD_DATABASE_URL` no `.env` da raiz do case, excluído do Git. A rotina aceita `--modo incremental --mes AAAA-MM` para restringir o recorte. A execução padrão valida o lote e a opção `--aplicar` publica os dados. O terminal mostra identificador da execução, versão da Silver, status por etapa, referências ausentes e contagem publicada.
+
+Os testes de aceite pós-publicação incluem repetir o lote para conferir a idempotência, validar a precedência de versões recentes e reconciliar os indicadores por data comercial, canal e status.
 
 ### Etapa 6 — Consumo e evolução
 
@@ -119,4 +118,4 @@ A fato de estoque, a publicação do dashboard e a previsão de unidades vendida
 
 ## Próximo marco
 
-Validar um lote de origem com um pedido de dois itens e uma alteração posterior. Com esse exemplo, fechar o mapeamento da Silver, adaptar a Bronze para `03_input_files/` e executar a primeira carga de teste até `gold.fato_vendas`.
+Reconciliar a Silver com a Gold no mesmo recorte de data comercial e status. Comparar linhas de item, vendas distintas pela chave de transação e valores bruto, desconto e líquido. Depois da conferência, preparar a conexão do Power BI e definir o agendamento da carga diária.
