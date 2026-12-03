@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vendas mensais | Electro Retail</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 1000px; margin: 40px auto; padding: 0 20px; color: #172033; }
+    select, button { padding: 6px 12px; }
+    .grafico { height: 400px; }
+  </style>
+</head>
+<body>
+  <h1>Vendas mensais</h1>
+  <label for="ano">Ano</label>
+  <select id="ano" disabled></select>
+  <button id="atualizar" type="button">Recarregar CSV</button>
+  <p id="mensagem" role="status"></p>
+  <div class="grafico">
+    <canvas id="vendas" role="img" aria-label="Quantidade e valor líquido das vendas por mês"></canvas>
+  </div>
+  <script>
+    const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+    const ano = document.getElementById("ano");
+    const mensagem = document.getElementById("mensagem");
+    const atualizar = document.getElementById("atualizar");
+    const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+    const inteiro = new Intl.NumberFormat("pt-BR");
+    let dados = new Map();
+    let grafico;
+
+    function desenhar() {
+      const recorte = meses.map((_, i) => dados.get(ano.value + "-" + String(i + 1).padStart(2, "0")));
+      grafico.data.datasets[0].data = recorte.map(linha => linha?.valor ?? null);
+      grafico.data.datasets[1].data = recorte.map(linha => linha?.quantidade ?? null);
+      grafico.update();
+    }
+
+    function lerCsv(csv) {
+      const [cabecalho, ...linhas] = csv.trim().split(/\r?\n/);
+      if (cabecalho !== "mes,quantidade_vendas,valor_liquido") {
+        throw new Error("O cabeçalho do CSV não corresponde à consulta.");
+      }
+      const registros = new Map();
+      for (const linha of linhas) {
+        const campos = linha.split(",");
+        const [mes, quantidade, valor] = campos;
+        if (campos.length !== 3 || !/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)
+            || !/^\d+$/.test(quantidade) || !/^-?\d+(\.\d+)?$/.test(valor)
+            || !Number.isSafeInteger(Number(quantidade)) || !Number.isFinite(Number(valor))
+            || registros.has(mes)) {
+          throw new Error("O CSV deve conter um único registro numérico por mês.");
+        }
+        registros.set(mes, { quantidade: Number(quantidade), valor: Number(valor) });
+      }
+      return registros;
+    }
+
+    async function carregar() {
+      atualizar.disabled = true;
+      try {
+        if (!grafico) {
+          if (typeof Chart === "undefined") throw new Error("Chart.js indisponível. Verifique a conexão com a internet.");
+          grafico = new Chart(document.getElementById("vendas"), {
+            type: "bar",
+            data: {
+              labels: meses,
+              datasets: [
+                { type: "line", label: "Valor líquido", data: [], yAxisID: "valor", borderColor: "#c2410c", backgroundColor: "#c2410c" },
+                { label: "Quantidade de vendas", data: [], yAxisID: "quantidade", backgroundColor: "#2563eb" }
+              ]
+            },
+            options: {
+              maintainAspectRatio: false,
+              scales: {
+                quantidade: { position: "left", beginAtZero: true, ticks: { precision: 0 } },
+                valor: { position: "right", beginAtZero: true, grid: { drawOnChartArea: false }, ticks: { callback: valor => moeda.format(valor) } }
+              },
+              plugins: {
+                tooltip: { callbacks: {
+                  label: ({ dataset, parsed }) => dataset.label + ": " +
+                    (dataset.yAxisID === "valor" ? moeda.format(parsed.y) : inteiro.format(parsed.y))
+                } }
+              }
+            }
+          });
+        }
+        const resposta = await fetch("./02_database/querys/vendas_mensais.csv", { cache: "no-store" });
+        if (!resposta.ok) throw new Error("Gere o CSV com o exportador Python.");
+        dados = lerCsv(await resposta.text());
+        const anos = [...new Set([...dados.keys()].map(mes => mes.slice(0, 4)))].sort().reverse();
+        const selecionado = ano.value;
+        ano.replaceChildren(...anos.map(valor => new Option(valor, valor)));
+        ano.value = anos.includes(selecionado) ? selecionado : (anos[0] ?? "");
+        ano.disabled = anos.length === 0;
+        desenhar();
+        mensagem.textContent = anos.length ? "Meses sem registros aparecem em branco." : "A consulta não retornou vendas.";
+      } catch (erro) {
+        mensagem.textContent = erro.message;
+      } finally {
+        atualizar.disabled = false;
+      }
+    }
+
+    ano.addEventListener("change", desenhar);
+    atualizar.addEventListener("click", carregar);
+    carregar();
+  </script>
+</body>
+</html>
