@@ -389,3 +389,98 @@ __pycache__/
 ---
 
 **Escopo:** referência prática baseada nos comandos discutidos até dezembro de 2026. Alguns exemplos dependem de programas instalados (`lsof`, `docker`, `psql`, `supabase`) ou scripts próprios do projeto. Consulte `--help` para detalhes e opções disponíveis na versão instalada.
+
+
+## Pandas — exploração e modelagem da Silver de vendas
+
+Os exemplos partem de `df`, o DataFrame já carregado da tabela Delta. Execute cada trecho na mesma sessão Python ou no script que fez a leitura. A coluna `mes_referencia` é texto no formato `AAAA-MM`.
+
+### Inspecionar a tabela
+
+```python
+linhas, colunas = df.shape
+print(f"Linhas: {linhas:,} | Colunas: {colunas}")
+print(df.columns.tolist())
+print(df.head(5).to_string(index=False))
+print(df.tail(5).to_string(index=False))
+
+df.info()
+print(df.isna().sum())
+print(df["status"].value_counts(dropna=False))
+```
+
+`head` e `tail` usam a ordem atual do DataFrame. Para ver os registros mais recentes, ordene pela data antes de selecionar as primeiras linhas.
+
+### Ordenar linhas
+
+```python
+por_data = df.sort_values("vendido_em", ascending=False)
+
+por_data_e_venda = df.sort_values(
+    ["data_comercial", "codigo_venda", "id_item_origem"],
+    ascending=[False, True, True],
+)
+```
+
+Na segunda ordenação, a data mais recente vem primeiro. Dentro da mesma data, o código da venda e o ID do item aparecem em ordem crescente.
+
+### Mover ou selecionar colunas
+
+```python
+primeiras = ["data_comercial", "codigo_venda", "sku"]
+restantes = [coluna for coluna in df.columns if coluna not in primeiras]
+reordenado = df.loc[:, primeiras + restantes]
+
+visao = df.loc[:, ["codigo_venda", "sku", "quantidade"]]
+```
+
+Em `loc[linhas, colunas]`, `:` antes da vírgula seleciona todas as linhas. A lista depois da vírgula controla quais colunas aparecem e em que ordem.
+
+### Filtrar linhas
+
+```python
+outubro = df.loc[df["mes_referencia"].eq("2025-10")].copy()
+
+outubro_multiplas_unidades = df.loc[
+    df["mes_referencia"].eq("2025-10") & df["quantidade"].ge(2),
+    ["data_comercial", "codigo_venda", "sku", "quantidade"],
+]
+
+dois_meses = df.loc[df["mes_referencia"].isin(["2025-09", "2025-10"])]
+
+print(outubro.to_string(index=False, max_rows=None, max_cols=None))
+```
+
+Use `&` para E, `|` para OU e `~` para negar uma condição. Ao usar comparações como `>=` e `==`, ponha cada comparação entre parênteses. O `to_string` acima imprime todas as linhas e colunas do recorte no terminal.
+
+### Inspecionar e remover duplicidades
+
+```python
+chave_item = ["sistema_origem", "escopo_origem", "codigo_venda", "id_item_origem"]
+
+duplicados = df.loc[df.duplicated(subset=chave_item, keep=False)]
+print(duplicados.head(10))
+
+sem_linhas_identicas = df.drop_duplicates()
+um_registro_por_item = df.drop_duplicates(subset=chave_item, keep="first")
+```
+
+`keep=False` em `duplicated` marca todas as ocorrências das chaves repetidas. `keep="first"` preserva a primeira na ordem atual. Se houver registros diferentes para a mesma chave, defina qual versão deve prevalecer antes de deduplicar. Uma venda pode ter vários itens, então deduplicar só por `codigo_venda` descartaria itens válidos.
+
+### Contar, somar e agrupar
+
+```python
+chave_venda = ["sistema_origem", "escopo_origem", "codigo_venda"]
+print(f"Linhas de item em outubro: {len(outubro)}")
+print(f"Vendas distintas: {len(outubro[chave_venda].drop_duplicates())}")
+print(f"Unidades registradas: {outubro['quantidade'].sum()}")
+
+unidades_por_sku = (
+    outubro.groupby("sku", as_index=False)["quantidade"]
+    .sum()
+    .sort_values("quantidade", ascending=False)
+)
+print(unidades_por_sku.head(10).to_string(index=False))
+```
+
+Esses totais consideram todos os status do recorte. Para reconciliar com a Gold, aplique o mesmo critério de status adotado no indicador. Os exemplos operam sobre DataFrames em memória. Para exibir seus resultados no terminal, use `print()`.
